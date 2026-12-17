@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novinky na našich kavárnách | La Fresca</title>
+<meta name="description" content="Aktuality a novinky na kavárnách La Fresca NHQ a SHQ.">
+<link rel="icon" href="/img/symbol.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styl.css">
+</head>
+<body>
+<main id="obsah" aria-busy="true"></main>
+<footer id="paticka" hidden></footer>
+<noscript><p class="obal zprava">Pro zobrazení novinek prosím zapněte JavaScript.</p></noscript>
+<script>
+const KAVARNY = ["NHQ", "SHQ"];
+const kavarna = KAVARNY.find((k) => "/" + k.toLowerCase() === location.pathname.replace(/\/+$/, "").toLowerCase());
+const main = document.getElementById("obsah"), paticka = document.getElementById("paticka");
+
+// h("a", {href: "/"}, "text", child…); text always goes in as text, never as HTML
+function h(tag, props = {}, ...children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) if (v !== undefined && v !== false) e.setAttribute(k, v === true ? "" : v);
+  e.append(...children.filter((c) => c));
+  return e;
+}
+const img = (src, alt = "", cls) => h("img", { src, alt, class: cls });
+const logo = () => h("a", { class: "logo", href: "/", "aria-label": "La Fresca, na úvod" }, img("/img/logo.png", "La Fresca Cantina & Café"));
+const datum = (d) => { const [r, m, den] = d.split("-").map(Number); return `${den}. ${m}. ${r}`; };
+function sOdkazy(text) {
+  const p = h("p");
+  for (const cast of text.split(/(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)])/)) {
+    p.append(/^https?:\/\//.test(cast) ? h("a", { href: cast, target: "_blank", rel: "noopener" }, cast.replace(/^https?:\/\/(www\.)?/, "")) : cast);
+  }
+  return p;
+}
+// the picture opens on its own, so small print in banners can be zoomed on a phone
+const zvetsit = (src, alt) => h("a", { href: src, target: "_blank", rel: "noopener", "aria-label": (alt || "Obrázek") + " (otevřít větší)" }, img(src, alt));
+
+function hero(s, cls, ...dalsi) {
+  return h("header", { class: "hero " + cls }, s.foto && img(s.foto, "", "foto"),
+    h("div", { class: "obal" }, ...dalsi.slice(0, 1), s.stitek && h("div", { class: "stitek" }, s.stitek), h("h1", {}, s.nadpis),
+      s.text && h("p", { class: "text" }, s.text), ...dalsi.slice(1)));
+}
+
+function uvod(o) {
+  main.append(
+    hero(o.uvod, "rozcestnik", logo(),
+      h("nav", { class: "volba", "aria-label": "Výběr kavárny" }, ...KAVARNY.map((k) => h("a", { href: "/" + k.toLowerCase() }, o.kavarny[k].nadpis)))));
+}
+
+function microsite(o) {
+  const s = o.kavarny[kavarna], tady = (x) => x.kde.includes(kavarna);
+  document.title = `${s.nadpis.replace(/\n/g, " ")} | Novinky na kavárně La Fresca`;
+  const akt = o.aktuality.filter(tady), nab = o.nabidka.filter(tady);
+  main.append(
+    h("div", { class: "lista" }, h("div", { class: "obal" }, logo(),
+      h("nav", { class: "prepinac", "aria-label": "Kavárna" }, ...KAVARNY.map((k) =>
+        h("a", { href: "/" + k.toLowerCase(), "aria-current": k === kavarna && "page" }, k))))),
+    hero(s, "kavarna", ""),
+    h("div", { class: "pruh" }));
+  if (akt.length) main.append(h("section", { class: "blok obal" }, h("h2", {}, "Aktuality"),
+    h("div", { class: "aktuality" }, ...akt.map((a) => h("article", { class: "aktualita" + (akt.length === 1 ? " sama" : "") },
+      a.foto && zvetsit(a.foto, a.popis || a.nadpis),
+      h("div", { class: "telo" }, h("time", { datetime: a.od }, datum(a.od)), h("h3", {}, a.nadpis), a.text && sOdkazy(a.text)))))));
+  if (nab.length) main.append(h("section", { class: "blok obal" }, h("h2", {}, "Nabídka"),
+    h("div", { class: "nabidka" }, ...nab.map((n) => n.typ === "banner"
+      ? h("div", { class: "banner" }, zvetsit(n.foto, n.popis || n.nadpis))
+      : h("article", { class: "karta" }, zvetsit(n.foto, n.popis || n.nadpis),
+          h("div", {}, h("h3", {}, n.nadpis), n.polozky.length && h("ul", {}, ...n.polozky.map((p) => h("li", {}, p.foto && img(p.foto), p.text)))))))));
+  if (!akt.length && !nab.length) main.append(h("p", { class: "obal zprava" }, "Novinky pro tuto kavárnu právě chystáme."));
+}
+
+function kontakt(k) {
+  paticka.append(h("div", { class: "obal" }, k.podekovani && h("h2", {}, k.podekovani), k.podpis && h("p", { class: "podpis" }, k.podpis),
+    k.jmeno && h("div", { class: "vizitka" }, k.foto ? img(k.foto, k.jmeno, "foto") : h("span"),
+      h("div", { class: "udaje" }, h("div", { class: "jmeno" }, k.jmeno),
+        k.telefon && h("a", { href: "tel:" + k.telefon.replace(/[^\d+]/g, "") }, k.telefon), k.email && h("a", { href: "mailto:" + k.email }, k.email)),
+      k.qr && img(k.qr, "QR kód s kontaktem", "qr"))));
+  if (kavarna) {
+    const a = h("a", { class: "nahoru", href: "#", "aria-label": "Zpátky nahoru" });
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l8-8 8 8"/></svg>';
+    paticka.firstChild.append(a);
+  }
+  paticka.hidden = false;
+}
+
+fetch("/api/obsah").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((o) => { (kavarna ? microsite : uvod)(o); kontakt(o.kontakt); })
+  .catch((e) => { console.error(e); main.replaceChildren(h("div", { class: "obal zprava" }, "Novinky se nepodařilo načíst. Obnovte prosím stránku.")); })
+  .finally(() => main.removeAttribute("aria-busy"));
+</script>
+</body>
+</html>

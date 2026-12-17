@@ -1,0 +1,95 @@
+@font-face{font-family:Montserrat;src:url(/fonts/montserrat-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Montserrat;src:url(/fonts/montserrat-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Caveat Brush";src:url(/fonts/caveat-brush-latin-ext-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Caveat Brush";src:url(/fonts/caveat-brush-latin-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Square Peg";src:url(/fonts/square-peg-latin-ext-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Square Peg";src:url(/fonts/square-peg-latin-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--zluta:#e9b567;--zluta-tmava:#8a5a12;--pruh:#f2e0ce;--krem:#fdf2e7;--zelena:#2f6029;--text:#000;--okraj:clamp(16px,5.6vw,76px)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:Montserrat,Arial,sans-serif;color:var(--text);background:var(--krem);line-height:1.55;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--zelena);outline-offset:3px}
+h1,h2,h3{font-weight:800;line-height:1.06;text-wrap:balance}
+.obal{width:100%;max-width:1320px;margin:0 auto;padding-inline:var(--okraj)}
+
+/* hero: white on the left, photo fading in from the right (as on Canva) */
+.hero{position:relative;background:#fff;overflow:hidden;isolation:isolate}
+.hero>.foto{position:absolute;inset:0 0 0 auto;width:66%;height:100%;object-fit:cover;z-index:-1;-webkit-mask-image:linear-gradient(90deg,transparent 3%,#000 48%);mask-image:linear-gradient(90deg,transparent 3%,#000 48%)}
+.hero .obal{display:flex;flex-direction:column;align-items:flex-start;padding-block:clamp(28px,4.5vw,64px)}
+.logo{display:block;width:clamp(210px,30vw,400px)}
+.logo img{width:100%;height:auto}
+.stitek{font-family:"Caveat Brush",cursive;color:var(--zluta);font-size:clamp(26px,3.1vw,42px);line-height:1.1;transform:rotate(-3deg);transform-origin:left}
+.hero h1{font-size:clamp(32px,5.1vw,68px);text-transform:uppercase;white-space:pre-line;letter-spacing:-.01em;margin-top:.22em}
+.hero p.text{margin-top:18px;font-size:clamp(17px,1.6vw,21px);font-weight:500;max-width:34em;white-space:pre-line}
+.rozcestnik{min-height:min(760px,78vh);display:grid}
+.rozcestnik>.foto{width:56%;object-position:70% 50%}
+.hero.rozcestnik h1{font-size:clamp(32px,4.2vw,62px)}
+.rozcestnik .stitek{margin-top:auto;padding-top:56px}
+.volba{display:flex;gap:clamp(12px,2.5vw,34px);margin:22px 0 auto;padding-bottom:24px;flex-wrap:wrap}
+.volba a{background:var(--zluta);border-radius:22px;font-weight:800;font-size:clamp(24px,2.9vw,40px);padding:.72em 0;width:clamp(138px,24vw,330px);text-align:center;text-decoration:none;transition:background .15s}
+.volba a:hover{background:#f2c680}
+.pruh{height:clamp(28px,5vw,64px);background:var(--pruh)}
+
+/* microsite bar */
+.lista{background:#fff;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--pruh)}
+.lista .obal{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:12px}
+.lista .logo{width:clamp(150px,20vw,240px)}
+.prepinac{display:flex;background:var(--krem);border-radius:14px;padding:4px}
+.prepinac a{font-weight:700;text-decoration:none;padding:9px 18px;border-radius:11px;min-width:68px;text-align:center}
+.prepinac a[aria-current]{background:var(--zluta)}
+.kavarna h1{font-size:clamp(60px,9vw,124px);text-transform:none}
+
+section.blok{padding-block:clamp(36px,5vw,68px)}
+section.blok+section.blok{padding-top:0}
+.blok h2{font-size:clamp(30px,3.9vw,52px);margin-bottom:.6em}
+.aktuality{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:24px;align-items:start}
+.aktualita{background:#fff;border-radius:20px;overflow:hidden}
+.aktualita>a img,.aktualita>img{width:100%;height:auto}
+.aktualita .telo{padding:22px 24px 26px}
+.aktualita time{font-size:15px;font-weight:600;color:var(--zluta-tmava)}
+.aktualita h3{font-size:23px;line-height:1.2;margin-top:6px}
+.aktualita p{margin-top:10px;white-space:pre-line;overflow-wrap:anywhere}
+.aktualita p a{color:var(--zelena);font-weight:600}
+.aktualita.sama{grid-column:1/-1;max-width:760px}
+.nabidka{display:grid;gap:clamp(18px,2.4vw,32px)}
+.banner img{width:100%;height:auto}
+.karta{display:grid;grid-template-columns:minmax(0,520fr) minmax(0,634fr);gap:clamp(22px,3.4vw,46px);align-items:center}
+.karta>a img{width:100%;border-radius:22px}
+.karta h3{font-size:clamp(30px,3.6vw,50px);line-height:1;text-transform:uppercase;white-space:pre-line}
+.karta ul{list-style:none;padding:0;margin-top:18px;display:grid;gap:12px}
+.karta li{display:flex;align-items:center;gap:12px;font-size:clamp(20px,2.4vw,32px);line-height:1.2;text-transform:uppercase}
+.karta li img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.zprava{padding-block:60px;font-size:18px}
+
+footer{background:var(--pruh);padding-block:clamp(40px,5vw,64px);text-align:center}
+footer h2{font-size:clamp(23px,2.5vw,33px);line-height:1.25}
+footer .podpis{font-size:clamp(20px,2.3vw,31px);margin-top:4px}
+.vizitka{margin:28px auto 0;max-width:724px;background:var(--krem);border-radius:26px 26px 26px 10px;display:grid;grid-template-columns:232px 1fr auto;align-items:center;overflow:hidden;text-align:left}
+.vizitka .foto{width:100%;height:100%;object-fit:cover;background:#fff}
+.vizitka .udaje{padding:18px 26px}
+.vizitka .jmeno{font-family:"Square Peg",cursive;font-size:54px;line-height:1}
+.vizitka .udaje a{display:block;text-decoration:none;margin-top:8px;font-size:15px;overflow-wrap:anywhere}
+.vizitka .udaje a:hover{text-decoration:underline}
+.vizitka .qr{width:116px;margin:22px 28px 22px 0}
+.nahoru{display:inline-grid;place-items:center;width:64px;height:64px;border:3px solid var(--zluta);border-radius:50%;margin-top:32px}
+.nahoru svg{width:30px;height:30px;stroke:var(--zluta);stroke-width:3;fill:none}
+
+@media(max-width:700px){
+  .hero>.foto,.rozcestnik>.foto{width:100%;height:62%;inset:auto 0 0 0;-webkit-mask-image:linear-gradient(transparent,#000 46%);mask-image:linear-gradient(transparent,#000 46%)}
+  .rozcestnik{min-height:88vh}
+  .rozcestnik .obal{padding-bottom:46vh}
+  .rozcestnik .stitek{margin-top:0;padding-top:44px}
+  .volba{width:100%;margin-bottom:0;flex-wrap:nowrap}
+  .volba a{flex:1;width:auto}
+  .kavarna .obal{padding-bottom:210px}
+  .karta{grid-template-columns:1fr}
+  .vizitka{grid-template-columns:116px 1fr}
+  .vizitka .udaje{padding:16px}
+  .vizitka .udaje a{font-size:14px}
+  .vizitka .jmeno{font-size:42px}
+  .vizitka .qr{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

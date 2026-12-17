@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administrace | Novinky na kavárnách</title>
+<link rel="icon" href="/img/symbol.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styl.css">
+<style>
+body{background:#fbf6f0}
+[hidden]{display:none!important}
+button,.tlac{font:700 16px Montserrat,sans-serif;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;background:var(--zluta);color:#000;text-decoration:none;display:inline-block}
+button:hover,.tlac:hover{background:#f2c680}
+button:disabled{opacity:.5;cursor:default}
+button.tichy,.tlac.tichy{background:var(--pruh)}
+button.tichy:hover,.tlac.tichy:hover{background:#ead3bb}
+button.maly{font-size:14px;padding:8px 13px;border-radius:10px}
+#login{max-width:400px;margin:12vh auto;padding:0 20px}
+#login .logo{margin-bottom:34px}
+#login h1{font-size:30px;margin-bottom:18px}
+label,.popisek{display:block;font-weight:600;font-size:15px;margin-top:18px}
+label small,.popisek small{display:block;font-weight:400;color:#5c5248;font-size:14px}
+input:not([type=checkbox]):not([type=file]),textarea,select{width:100%;font:400 16px/1.5 Montserrat,sans-serif;padding:11px 13px;border:1px solid #bfae9c;border-radius:10px;background:#fff;margin-top:6px;color:#000}
+textarea{min-height:150px;resize:vertical}
+textarea.kratky{min-height:76px}
+.chyba{color:#a1230f;font-weight:600;margin-top:14px}
+.horni{background:#fff;border-bottom:1px solid var(--pruh)}
+.horni .obal{display:flex;gap:12px;align-items:center;padding-block:12px;flex-wrap:wrap}
+.horni .logo{width:200px;margin-right:auto}
+.obal{max-width:1040px}
+.zalozky{display:flex;gap:6px;margin:26px 0 22px;flex-wrap:wrap}
+.zalozky button{background:none;font-size:18px;padding:10px 16px}
+.zalozky button:hover{background:var(--pruh)}
+.zalozky button[aria-selected=true]{background:var(--zluta)}
+.radek{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.filtr{display:flex;background:var(--pruh);border-radius:12px;padding:4px}
+.filtr button{background:none;font-size:15px;padding:8px 15px;border-radius:9px}
+.filtr button[aria-pressed=true]{background:#fff}
+.polozka{display:grid;grid-template-columns:132px 1fr auto;gap:18px;align-items:center;background:#fff;border-radius:14px;padding:12px 16px 12px 12px;margin-bottom:10px}
+.polozka .nahled{width:132px;height:84px;object-fit:cover;border-radius:9px;background:var(--krem)}
+.polozka h3{font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.polozka .info{font-size:14px;color:#5c5248;margin-top:4px}
+.polozka .stav{font-weight:700;color:#000}
+.polozka .stav.ano{color:var(--zelena)}
+.polozka .akce{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.prazdno{padding:34px 0;color:#5c5248}
+dialog{border:0;border-radius:20px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;color:#000}
+dialog::backdrop{background:rgba(40,28,14,.5)}
+dialog form{padding:26px 28px 0}
+dialog h2{font-size:26px}
+.pata{position:sticky;bottom:0;background:#fff;padding:16px 0 20px;margin-top:22px;display:flex;gap:10px;align-items:center;border-top:1px solid var(--pruh)}
+.pata .chyba{margin:0;flex:1;font-size:14px}
+.dva{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end}
+.zaskrtnout{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600}
+.zaskrtnout input{width:20px;height:20px;accent-color:var(--zelena)}
+.kde{display:flex;gap:26px}
+.fotka{display:flex;gap:14px;align-items:center;margin-top:8px}
+.fotka img{max-width:190px;max-height:120px;border-radius:9px;border:1px solid var(--pruh)}
+.fotka .ovl{display:flex;gap:8px;flex-wrap:wrap}
+.radky>div{display:grid;grid-template-columns:44px 1fr auto auto;gap:8px;align-items:center;margin-top:8px}
+.radky input:not([type=file]){margin:0!important}
+.radky img,.radky .nic{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--pruh)}
+.stranka{background:#fff;border-radius:16px;padding:22px 24px;margin-bottom:14px}
+.stranka h2{font-size:22px}
+#hlaska{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1e282e;color:#fff;border-radius:14px;padding:13px 18px;font-weight:600;display:flex;gap:14px;align-items:center;z-index:30;max-width:calc(100vw - 24px)}
+#hlaska button{background:none;color:var(--zluta);padding:2px 6px}
+@media(max-width:700px){.polozka{grid-template-columns:84px 1fr}.polozka .nahled{width:84px;height:64px}.polozka .akce{grid-column:1/-1;justify-content:flex-start}.dva{grid-template-columns:1fr;gap:0}.horni .logo{width:100%}dialog form{padding:20px 18px 0}}
+</style>
+</head>
+<body>
+<form id="login" hidden>
+  <a class="logo" href="/"><img src="/img/logo.png" alt="La Fresca, zpět na web"></a>
+  <h1>Administrace novinek</h1>
+  <label>Heslo<input type="password" id="heslo" autocomplete="current-password" required></label>
+  <p class="chyba" role="alert"></p>
+  <button style="margin-top:18px">Přihlásit</button>
+</form>
+
+<div id="app" hidden>
+  <div class="horni"><div class="obal">
+    <a class="logo" href="/"><img src="/img/logo.png" alt="La Fresca, na web"></a>
+    <a class="tlac tichy" href="/nhq" target="_blank">Web NHQ</a>
+    <a class="tlac tichy" href="/shq" target="_blank">Web SHQ</a>
+    <button class="tichy" id="odhlasit">Odhlásit</button>
+  </div></div>
+  <div class="obal">
+    <div class="zalozky" role="tablist">
+      <button role="tab" data-z="aktuality">Aktuality</button>
+      <button role="tab" data-z="nabidka">Nabídka</button>
+      <button role="tab" data-z="stranky">Úvod a kontakt</button>
+    </div>
+    <div id="seznam" style="padding-bottom:90px"></div>
+  </div>
+</div>
+<dialog id="okno"></dialog>
+<div id="hlaska" role="status" hidden></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const KAVARNY = ["NHQ", "SHQ"];
+let data, rev, dnes, zalozka = "aktuality", filtr = "";
+
+function h(tag, props = {}, ...children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith("on")) e[k] = v;
+    else if (k === "value" || k === "checked") e[k] = v;
+    else if (v !== undefined && v !== false) e.setAttribute(k, v === true ? "" : v);
+  }
+  e.append(...children.filter((c) => c));
+  return e;
+}
+async function api(cesta, telo, syrove) {
+  let r;
+  try {
+    r = await fetch("/api/admin/" + cesta, telo === undefined ? {} : { method: "POST", body: syrove ? telo : JSON.stringify(telo), headers: syrove ? {} : { "Content-Type": "application/json" } });
+  } catch { throw new Error("Nepodařilo se spojit se serverem. Zkontroluj připojení."); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || "Něco se nepovedlo. Zkus to prosím znovu."), { status: r.status });
+  return j;
+}
+const datum = (d) => { const [r, m, den] = d.split("-").map(Number); return `${den}. ${m}. ${r}`; };
+const jedenRadek = (t) => t.replace(/\n/g, " ");
+let casovac;
+function hlaska(text, tlacitko, akce) {
+  const e = $("#hlaska");
+  e.replaceChildren(text, ...(tlacitko ? [h("button", { onclick: () => { e.hidden = true; akce(); } }, tlacitko)] : []));
+  e.hidden = false; clearTimeout(casovac); casovac = setTimeout(() => (e.hidden = true), tlacitko ? 12000 : 4000);
+}
+
+/* every change saves the whole content; the server refuses it when somebody else saved first */
+async function ulozit(zmena) {
+  const nove = structuredClone(data);
+  zmena(nove);
+  const r = await api("obsah", { rev, obsah: nove });
+  data = r.obsah; rev = r.rev; vykresli();
+}
+async function rychle(zmena, text, zpet) {
+  const pred = structuredClone(data);
+  try {
+    await ulozit(zmena);
+    hlaska(text, zpet && "Vrátit zpět", () => rychle((d) => Object.assign(d, pred), "Vráceno zpět."));
+  } catch (e) { chyba(e); }
+}
+function chyba(e) { if (e.status === 401) { $("#okno").close(); prihlaseni(e.message); } else hlaska(e.message); }
+
+/* ---------- lists ---------- */
+function stavAktuality(a) {
+  if (a.skryto) return ["Skrytá", 0];
+  if (a.od > dnes) return ["Zobrazí se " + datum(a.od), 0];
+  if (a.do && a.do < dnes) return ["Skončila " + datum(a.do), 0];
+  return [a.do ? "Na webu do " + datum(a.do) : "Na webu", 1];
+}
+function polozka(typ, x, i, vidno) {
+  const [stav, ano] = typ === "aktuality" ? stavAktuality(x) : x.skryto ? ["Skrytá", 0] : ["Na webu", 1];
+  const najdi = (d) => d[typ].find((y) => y.id === x.id), nazev = jedenRadek(x.nadpis);
+  const b = (text, onclick, popis, vyp) => h("button", { class: "maly tichy", onclick, "aria-label": popis && `${popis}: ${nazev}`, title: popis, disabled: vyp }, text);
+  const posun = (o) => rychle((d) => {
+    const p = d.nabidka, a = p.findIndex((y) => y.id === x.id), c = p.findIndex((y) => y.id === vidno[i + o].id);
+    [p[a], p[c]] = [p[c], p[a]];
+  }, "Pořadí je uložené.");
+  return h("div", { class: "polozka" },
+    x.foto ? h("img", { class: "nahled", src: x.foto, alt: "" }) : h("div", { class: "nahled" }),
+    h("div", {}, h("h3", {}, nazev), h("div", { class: "info" }, h("span", { class: "stav" + (ano ? " ano" : "") }, stav), " · " + x.kde.join(" a ") + (x.od ? " · " + datum(x.od) : "") + (x.nahore ? " · připnutá nahoře" : ""))),
+    h("div", { class: "akce" },
+      typ === "nabidka" && b("↑", () => posun(-1), "Posunout výš", i === 0),
+      typ === "nabidka" && b("↓", () => posun(1), "Posunout níž", i === vidno.length - 1),
+      b("Upravit", () => upravit(typ, x)),
+      b(x.skryto ? "Zobrazit" : "Skrýt", () => rychle((d) => { najdi(d).skryto = !x.skryto; }, x.skryto ? "Znovu zobrazeno." : "Skryto, na webu už není.")),
+      b("Smazat", () => rychle((d) => { d[typ] = d[typ].filter((y) => y.id !== x.id); }, `Smazáno: ${nazev}`, true))));
+}
+function vykresli() {
+  for (const b of document.querySelectorAll(".zalozky button")) b.setAttribute("aria-selected", b.dataset.z === zalozka);
+  const s = $("#seznam");
+  if (zalozka === "stranky") return s.replaceChildren(...stranky());
+  let polozky = data[zalozka].filter((x) => !filtr || x.kde.includes(filtr));
+  if (zalozka === "aktuality") polozky = [...polozky].sort((a, b) => b.nahore - a.nahore || b.od.localeCompare(a.od));
+  s.replaceChildren(
+    h("div", { class: "radek" },
+      h("div", { class: "filtr" }, ...["", ...KAVARNY].map((k) => h("button", { "aria-pressed": String(filtr === k), onclick: () => { filtr = k; vykresli(); } }, k || "Vše"))),
+      h("button", { onclick: () => upravit(zalozka) }, zalozka === "aktuality" ? "Přidat aktualitu" : "Přidat do nabídky")),
+    ...polozky.map((x, i) => polozka(zalozka, x, i, polozky)),
+    !polozky.length ? h("p", { class: "prazdno" }, zalozka === "aktuality" ? "Zatím tu není žádná aktualita. Dokud nějakou nepřidáš, část Aktuality se na webu nezobrazí." : "Nabídka je prázdná.") : "");
+}
+
+/* ---------- photo: shrunk in the browser, so phone photos fit ---------- */
+async function zmensit(f, max) {
+  let b;
+  try { b = await createImageBitmap(f); } catch { throw new Error("Tenhle soubor se nepodařilo otevřít jako obrázek. Použij JPG nebo PNG."); }
+  if (f.type === "image/png" && f.size < 1.5e6 && Math.max(b.width, b.height) <= max) return f;
+  const k = Math.min(1, max / Math.max(b.width, b.height)), c = document.createElement("canvas");
+  c.width = Math.round(b.width * k); c.height = Math.round(b.height * k);
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height);
+  return new Promise((r) => c.toBlob(r, "image/jpeg", 0.87));
+}
+let nahrava = 0;
+function vyber(max, hotovo) {
+  const i = h("input", { type: "file", accept: "image/*" });
+  i.onchange = async () => {
+    if (!i.files[0]) return;
+    nahrava++; hlaska("Nahrávám obrázek…");
+    try { hotovo((await api("foto", await zmensit(i.files[0], max), true)).url); hlaska("Obrázek je nahraný."); } catch (e) { chyba(e); } finally { nahrava--; }
+  };
+  i.click();
+}
+function poleFoto(o, klic, popis, { smazat = true, max = 2000 } = {}) {
+  const box = h("div", { class: "fotka" });
+  const kresli = () => box.replaceChildren(...[o[klic] && h("img", { src: o[klic], alt: "" }),
+    h("div", { class: "ovl" }, h("button", { type: "button", class: "maly tichy", onclick: () => vyber(max, (u) => { o[klic] = u; kresli(); }) }, o[klic] ? "Vyměnit obrázek" : "Nahrát obrázek"),
+      o[klic] && smazat && h("button", { type: "button", class: "maly tichy", onclick: () => { o[klic] = ""; kresli(); } }, "Odebrat"))].filter(Boolean));
+  kresli();
+  return h("div", {}, h("div", { class: "popisek" }, popis), box);
+}
+const pole = (o, klic, popis, napoveda, atr = {}) => h("label", {}, popis, napoveda && h("small", {}, napoveda),
+  h("input", { ...atr, value: o[klic] || "", oninput: (e) => (o[klic] = e.target.value) }));
+const oblast = (o, klic, popis, napoveda, kratky) => h("label", {}, popis, napoveda && h("small", {}, napoveda),
+  h("textarea", { class: kratky && "kratky", value: o[klic] || "", oninput: (e) => (o[klic] = e.target.value) }));
+const zaskrtnout = (popis, checked, onchange) => h("label", { class: "zaskrtnout" }, h("input", { type: "checkbox", checked, onchange: (e) => onchange(e.target.checked) }), popis);
+
+function radky(x) {
+  const box = h("div", { class: "radky" });
+  const kresli = () => box.replaceChildren(...x.polozky.map((p, i) => h("div", {},
+    p.foto ? h("img", { src: p.foto, alt: "" }) : h("span", { class: "nic" }),
+    h("input", { value: p.text, "aria-label": `Řádek ${i + 1}`, oninput: (e) => (p.text = e.target.value) }),
+    h("button", { type: "button", class: "maly tichy", onclick: () => vyber(240, (u) => { p.foto = u; kresli(); }) }, "Ikona"),
+    h("button", { type: "button", class: "maly tichy", "aria-label": `Odebrat řádek ${i + 1}`, onclick: () => { x.polozky.splice(i, 1); kresli(); } }, "×"))),
+    h("button", { type: "button", class: "maly tichy", style: "margin-top:10px", onclick: () => { x.polozky.push({ text: "", foto: "" }); kresli(); } }, "Přidat řádek"));
+  kresli();
+  return h("div", {}, h("div", { class: "popisek" }, "Seznam vedle fotky", h("small", {}, "Například druhy kávy. Ikona je malý kulatý obrázek, třeba vlajka.")), box);
+}
+
+/* ---------- edit dialog ---------- */
+function upravit(typ, puvodni) {
+  const akt = typ === "aktuality", okno = $("#okno");
+  const x = structuredClone(puvodni || { id: crypto.randomUUID(), nadpis: "", foto: "", popis: "", kde: filtr ? [filtr] : [...KAVARNY], skryto: false,
+    ...(akt ? { text: "", od: dnes, do: "", nahore: false } : { typ: "banner", polozky: [] }) });
+  const start = JSON.stringify(x);
+  const chybaEl = h("p", { class: "chyba", role: "alert" });
+  const kde = h("div", {}, h("div", { class: "popisek" }, "Kde se zobrazí"), h("div", { class: "kde" }, ...KAVARNY.map((k) =>
+    zaskrtnout(k, x.kde.includes(k), (ano) => (x.kde = KAVARNY.filter((y) => (y === k ? ano : x.kde.includes(y))))))));
+  const zbytek = h("div");
+  const kresliZbytek = () => zbytek.replaceChildren(x.typ === "karta" ? radky(x) : "");
+  if (!akt) kresliZbytek();
+  const zavri = () => { if (JSON.stringify(x) === start || confirm("Zavřít bez uložení? Změny se ztratí.")) okno.close(); };
+  const ulozitBtn = h("button", {}, "Uložit");
+  const f = h("form", { novalidate: true, onsubmit: async (e) => {
+      e.preventDefault(); chybaEl.textContent = "";
+      if (nahrava) return (chybaEl.textContent = "Počkej, až se obrázek nahraje.");
+      ulozitBtn.disabled = true;
+      try {
+        await ulozit((d) => { const i = d[typ].findIndex((y) => y.id === x.id); if (i < 0) d[typ].unshift(x); else d[typ][i] = x; });
+        okno.close(); hlaska("Uloženo.");
+      } catch (err) { if (err.status === 401) chyba(err); else chybaEl.textContent = err.message; } finally { ulozitBtn.disabled = false; }
+    } },
+    h("h2", {}, (puvodni ? "Upravit " : "Přidat ") + (akt ? "aktualitu" : "položku nabídky")),
+    !akt && h("label", {}, "Podoba", h("select", { onchange: (e) => { x.typ = e.target.value; kresliZbytek(); } },
+      h("option", { value: "banner", selected: x.typ === "banner" }, "Banner přes celou šířku (hotový obrázek)"), h("option", { value: "karta", selected: x.typ === "karta" }, "Fotka vedle nadpisu a seznamu"))),
+    akt ? pole(x, "nadpis", "Nadpis") : oblast(x, "nadpis", "Název", "U banneru se na webu neukazuje, slouží pro orientaci tady.", true),
+    akt && oblast(x, "text", "Text", "Odkaz stačí vložit celý, začínající https://. Na webu půjde rozkliknout."),
+    poleFoto(x, "foto", "Obrázek"),
+    pole(x, "popis", "Popis obrázku (nepovinné)", "Pro nevidomé návštěvníky. U banneru sem přepiš text a ceny z obrázku."),
+    zbytek, kde,
+    akt && h("div", { class: "dva" }, pole(x, "od", "Datum", "Ukáže se u aktuality. Budoucí datum ji naplánuje.", { type: "date" }), pole(x, "do", "Zobrazit do (nepovinné)", "Po tomto dni sama zmizí z webu.", { type: "date" })),
+    akt && zaskrtnout("Připnout nahoru", x.nahore, (v) => (x.nahore = v)),
+    zaskrtnout("Skrýt z webu", x.skryto, (v) => (x.skryto = v)),
+    h("div", { class: "pata" }, ulozitBtn, h("button", { type: "button", class: "tichy", onclick: zavri }, "Zrušit"), chybaEl));
+  okno.oncancel = (e) => { e.preventDefault(); zavri(); };
+  okno.replaceChildren(f); okno.showModal(); okno.scrollTop = 0;
+}
+
+/* ---------- landing page, café headers, contact ---------- */
+function stranky() {
+  const blok = (nadpis, klic, vytvor) => {
+    const o = structuredClone(klic === "uvod" || klic === "kontakt" ? data[klic] : data.kavarny[klic]);
+    return h("form", { class: "stranka", onsubmit: (e) => {
+        e.preventDefault();
+        if (nahrava) return hlaska("Počkej, až se obrázek nahraje.");
+        rychle((d) => { if (d.kavarny[klic]) d.kavarny[klic] = o; else d[klic] = o; }, "Uloženo.");
+      } }, h("h2", {}, nadpis), ...vytvor(o), h("button", { style: "margin-top:20px" }, "Uložit"));
+  };
+  const hlavicka = (o) => [pole(o, "stitek", "Malý žlutý text"), oblast(o, "nadpis", "Nadpis", "", true), oblast(o, "text", "Text pod nadpisem (nepovinné)", "", true), poleFoto(o, "foto", "Fotka")];
+  return [h("p", { style: "margin-bottom:18px" }, "Každá část se ukládá zvlášť."), blok("Úvodní stránka", "uvod", hlavicka), ...KAVARNY.map((k) => blok("Záhlaví " + k, k, hlavicka)),
+    blok("Kontakt dole na stránkách", "kontakt", (o) => [pole(o, "podekovani", "Poděkování"), pole(o, "podpis", "Podpis"), pole(o, "jmeno", "Jméno"), pole(o, "telefon", "Telefon"), pole(o, "email", "E-mail"),
+      poleFoto(o, "foto", "Fotka", { max: 800 }), poleFoto(o, "qr", "QR kód", { max: 1500 }), h("p", { style: "margin-top:12px;font-size:14px" }, "Když změníš jméno, telefon nebo e-mail, vyměň i QR kód. Sám se nepřegeneruje.")])];
+}
+
+/* ---------- login ---------- */
+function prihlaseni(zprava = "") { $("#app").hidden = true; $("#login").hidden = false; $("#login .chyba").textContent = zprava; $("#heslo").focus(); }
+async function nacti() {
+  const r = await api("obsah");
+  data = r.obsah; rev = r.rev; dnes = r.dnes;
+  $("#login").hidden = true; $("#app").hidden = false; vykresli();
+}
+$("#login").onsubmit = async (e) => {
+  e.preventDefault(); $("#login .chyba").textContent = "";
+  try { await api("login", { heslo: $("#heslo").value }); $("#heslo").value = ""; await nacti(); } catch (err) { $("#login .chyba").textContent = err.message; }
+};
+$("#odhlasit").onclick = async () => { await api("logout", {}).catch(() => {}); prihlaseni(); };
+for (const b of document.querySelectorAll(".zalozky button")) b.onclick = () => { zalozka = b.dataset.z; vykresli(); };
+nacti().catch((e) => prihlaseni(e.status === 401 ? "" : e.message));
+</script>
+</body>
+</html>
